@@ -1,0 +1,355 @@
+---
+title: "AWS-Powered Restaurant Management Platform for Tillaz Place"
+excerpt: "The restaurant industry is becoming increasingly digital. Customers expect convenient online ordering, accurate preparation estimates, flexible payment options and real-time delivery updates. At the same time, restaurant…"
+date: 2026-11-21
+author: "Arthurite Integrated"
+category: "Cloud"
+cover: aws-restaurant-management-platform-tillaz-place-cover.png
+featured: false
+---
+**By: Dauda Lawal – Web Developer**
+
+The restaurant industry is becoming increasingly digital. Customers expect convenient online ordering, accurate preparation estimates, flexible payment options and real-time delivery updates. At the same time, restaurant operators must coordinate kitchen activities, manage ingredient availability, monitor sales and maintain consistent service quality.
+
+For quick-service restaurants (QSRs), these expectations create significant operational demands. When ordering, kitchen management, delivery coordination and inventory tracking operate independently, staff must spend more time managing processes manually. This can lead to delayed orders, inaccurate stock records, poor delivery visibility and missed opportunities to improve customer retention.
+
+Tillaz Place, a quick-service restaurant based in Port Harcourt, Rivers State, represents an opportunity to address these challenges through a unified digital platform.
+
+Arthurite Integrated Solutions Limited is designing a cloud-native QSR Management, Online Ordering and Delivery Operations Platform for Tillaz Place, using Amazon Web Services (AWS). The proposed solution connects customer ordering, kitchen workflows, point-of-sale operations, rider management, ingredient tracking and business intelligence within one integrated environment.
+
+Rather than introducing separate applications for individual business functions, the architecture brings these capabilities together through a serverless-first, event-driven platform.
+
+## Understanding Tillaz Place's Operational Challenges
+
+Tillaz Place serves Nigerian street food, grilled specialties, rice dishes, smoothies, local beverages and other menu categories. Its operations combine walk-in customers with a growing delivery clientele.
+
+According to the project requirements, the restaurant processes approximately 2,400 orders monthly, manages more than 35 menu items and tracks around 120 raw ingredients. Its existing processes rely on a WooCommerce-based website for online orders, WhatsApp for delivery coordination, and manual or paper-based processes for kitchen operations and inventory.
+
+These arrangements create several operational limitations.
+
+### 1. Fragmented Online Ordering
+
+The existing website provides basic menu presentation and ordering functionality, but it does not offer the complete customer experience expected from a modern digital ordering platform.
+
+Customers need better visibility into menu availability, preparation estimates and delivery progress. Meanwhile, online orders are not seamlessly connected to kitchen operations, increasing the possibility of missed or delayed orders during busy periods.
+
+A mobile-first ordering experience is particularly important because the project requirements identify mobile devices as the dominant source of customer traffic.
+
+### 2. Manual Kitchen Coordination
+
+Kitchen teams currently depend on verbal communication and paper tickets to coordinate orders.
+
+During busy periods, especially Friday and Saturday evenings, this approach can create confusion between preparation stations. Orders may be delayed, misplaced or communicated incorrectly.
+
+Without a central kitchen display system, managers also lack reliable preparation-time data for identifying bottlenecks and improving service efficiency.
+
+### 3. Limited Delivery Visibility
+
+Delivery coordination currently depends on WhatsApp communication with a small group of riders.
+
+The absence of automated rider assignment, GPS tracking and delivery-zone management makes it difficult to provide accurate delivery estimates. Customers must often contact the restaurant for updates instead of checking their order status independently.
+
+### 4. Inaccurate Inventory Tracking
+
+Manual stock counts make it difficult to maintain accurate ingredient records.
+
+Because menu items consume different quantities of ingredients, the restaurant needs a way to connect sales and kitchen activity directly to inventory consumption.
+
+Without recipe-linked tracking, stock discrepancies, food waste and unexpected shortages of popular ingredients can become difficult to identify.
+
+### 5. Limited Customer Retention and Business Intelligence
+
+The absence of a structured loyalty programme and central customer database limits the restaurant's ability to understand purchasing behaviour.
+
+Management also needs better visibility into sales performance, popular menu items, delivery efficiency, ingredient consumption and customer retention.
+
+These challenges demonstrate why a connected restaurant management platform is more valuable than a collection of disconnected digital tools.
+
+## The Proposed AWS-Powered Solution
+
+Arthurite's proposed platform follows a serverless-first, event-driven architecture on AWS. It brings seven operational modules together under a common application environment.
+
+The solution is designed to support approximately 2,400 monthly orders, four delivery riders and 15 staff users at the projected operating volume.
+
+Its architecture combines customer-facing applications, API services, business logic, transactional databases, event processing, analytics and security controls.
+
+### 1. Mobile-First Online Ordering with a Progressive Web App
+
+The customer ordering experience will be delivered through a Progressive Web App (PWA) built with React.
+
+Unlike a traditional website that offers only basic ordering functionality, the proposed PWA is designed to provide a more responsive and interactive experience across mobile devices and desktop browsers.
+
+Key capabilities include:
+
+- Real-time menu presentation and item availability.
+- Menu categories, search and dietary filters.
+- Shopping cart management and item customisation.
+- Preparation-time estimates.
+- Paystack payment integration.
+- Order confirmation and status notifications.
+- Guest checkout with optional customer registration.
+- Installable home-screen experience without requiring app-store distribution.
+
+Paystack will support card, bank transfer, USSD and other payment methods available through the merchant's activated account.
+
+Amazon API Gateway and AWS Lambda will handle application requests and business operations, while Amazon Cognito will provide customer authentication where required.
+
+Amazon SNS will support notifications for order confirmations, preparation updates and delivery information.
+
+### 2. Kitchen Order Management for Faster Preparation
+
+The Kitchen Order Management (KOM) module will replace paper-based and verbal order coordination with a central digital kitchen display.
+
+Orders from online customers and walk-in transactions will enter a unified queue. The system will automatically route relevant items to their preparation stations, including:
+
+- Grill station.
+- Rice and swallow station.
+- Drinks and smoothie station.
+
+The kitchen interface will use WebSocket connections through Amazon API Gateway to deliver real-time order updates.
+
+Staff will be able to advance orders through a structured workflow:
+
+**Received → Preparing → Ready**
+
+The display will also use colour-coded order ages to help kitchen staff identify delays:
+
+- Green: 0–10 minutes.
+- Amber: 10–20 minutes.
+- Red: More than 20 minutes.
+
+Preparation timers, audio alerts and order-age indicators will help teams prioritise outstanding orders.
+
+More importantly, preparation-time information will feed back into customer-facing estimates, helping the restaurant communicate more realistic waiting times.
+
+### 3. Real-Time Delivery Tracking with Amazon Location Service
+
+Delivery visibility is a critical part of the proposed platform.
+
+Arthurite plans to use Amazon Location Service to support GPS-based rider tracking, delivery-zone geofencing and location-aware dispatch operations.
+
+The system will track rider locations at 15-second intervals and provide customers with a live map showing delivery progress.
+
+The proposed delivery zones are:
+
+| Delivery Zone | Distance | Proposed Fee |
+| --- | --- | --- |
+| Zone A | 0–5 km | ₦500 |
+| Zone B | 5–10 km | ₦1,000 |
+| Zone C | 10–15 km | ₦1,500 |
+
+Rider assignment will consider proximity, current workload and familiarity with delivery zones.
+
+AWS Step Functions will orchestrate the delivery workflow, moving orders through the following stages:
+
+**Assigned → Picked Up → En Route → Arrived → Delivered**
+
+The platform will also support proof-of-delivery photo capture, with delivery images stored in Amazon S3.
+
+These capabilities are intended to reduce manual dispatch coordination and give customers greater confidence throughout the delivery process.
+
+### 4. Unified Point-of-Sale Operations
+
+The proposed point-of-sale module will support walk-in and counter transactions through a tablet-based interface.
+
+Instead of maintaining separate processes for online and physical orders, the POS module will feed transactions into the same kitchen order queue.
+
+Its capabilities include:
+
+- Touch-optimised menu selection.
+- Quick-add buttons for popular items.
+- Split payments.
+- Receipt generation.
+- Staff shift management.
+- Cash drawer reconciliation.
+- End-of-day summaries.
+- Offline order queuing with synchronisation when connectivity returns.
+
+This unified approach gives restaurant staff a consistent view of orders regardless of where customers place them.
+
+### 5. Recipe-Linked Inventory Management
+
+Inventory management is one of the most important components of the proposed platform.
+
+The system will catalogue more than 120 ingredients, including their units of measurement, stock thresholds, suppliers and costs.
+
+Each menu item will be linked to a Bill of Materials (BOM), defining the ingredients and quantities required to prepare it.
+
+When an order enters the preparation workflow, the recipe engine will deduct the corresponding ingredient quantities from available stock.
+
+For example, preparing a menu item that requires chicken, seasoning and cooking oil will trigger the corresponding inventory deductions based on its configured recipe.
+
+The platform will also provide:
+
+- Configurable low-stock alerts.
+- Supplier reorder suggestions.
+- Spoilage and waste logging.
+- Ingredient consumption reports.
+- Weekly stock variance analysis.
+
+Amazon SNS will deliver low-stock notifications, while the application database will maintain the transactional inventory records.
+
+This approach will help management compare theoretical ingredient consumption against physical stock counts and identify areas where waste or discrepancies require attention.
+
+### 6. Customer Profiles and a Digital Loyalty Programme
+
+Customer retention is essential for restaurants that depend on repeat purchases.
+
+The proposed platform will introduce a points-based loyalty programme that rewards customers based on their spending.
+
+The planned structure includes:
+
+- One loyalty point for every ₦100 spent.
+- A ₦500 discount voucher for every 100 points.
+- Silver and Gold reward tiers.
+- Birthday promotions.
+- Re-engagement campaigns for inactive customers.
+- Referral credits for successful referrals.
+
+Customer profiles will maintain relevant information such as order history, preferences and loyalty status.
+
+[Amazon SNS](https://aws.amazon.com/sns/) will support targeted SMS and push promotions, while customer segmentation will help management understand purchasing frequency and customer value.
+
+The objective is to move beyond individual transactions and establish a more structured approach to customer engagement.
+
+### 7. Business Intelligence with Amazon QuickSight
+
+A restaurant management platform should do more than process transactions. It should help management understand business performance.
+
+Arthurite's design includes seven Amazon QuickSight dashboards:
+
+1. **Sales Dashboard:** Revenue, order volumes, average order value and payment breakdown.
+2. **Menu Performance:** Best-selling items, contribution margins, slow-moving products and combo effectiveness.
+3. **Delivery Metrics:** Delivery times, rider performance, order distribution and delivery costs.
+4. **Inventory Dashboard:** Stock levels, ingredient consumption, food waste and cost of goods sold.
+5. **Customer Analytics:** New and returning customers, retention patterns and loyalty distribution.
+6. **Peak-Hour Heatmap:** Order activity by time and day to support staffing decisions.
+7. **Daily Profit and Loss:** Revenue compared with ingredient costs, delivery expenses and payment gateway fees.
+
+Amazon QuickSight will provide management with a more consistent view of operational and financial information.
+
+The platform will use Amazon Aurora read-replica data and an Amazon S3 data lake to support reporting and historical analytics.
+
+## AWS Architecture: Connecting the Restaurant's Digital Operations
+
+The proposed solution uses AWS services according to their roles within the application architecture.
+
+| Architecture Layer | AWS Services | Primary Responsibility |
+| --- | --- | --- |
+| API Layer | Amazon API Gateway | REST and WebSocket communication |
+| Business Logic | AWS Lambda | Order, kitchen, delivery, inventory and loyalty operations |
+| Transactional Data | Amazon Aurora PostgreSQL | Relational business records |
+| Real-Time Application State | Amazon DynamoDB | Sessions, carts and order state |
+| Event Processing | Amazon EventBridge, Amazon SQS | Domain events and order queues |
+| Workflow Orchestration | AWS Step Functions | Delivery process coordination |
+| Location Services | Amazon Location Service | Rider tracking and geofencing |
+| Storage | Amazon S3 | Media, receipts, delivery photos and historical data |
+| Analytics | Amazon QuickSight | Operational and business dashboards |
+| Identity and Security | Amazon Cognito, AWS WAF, AWS KMS, Secrets Manager | Authentication, application protection and credential management |
+| Monitoring and Auditing | Amazon CloudWatch, AWS CloudTrail | Logs, monitoring and audit trails |
+
+The platform will use Amazon Aurora PostgreSQL with Multi-AZ deployment for its primary relational database. Amazon DynamoDB will support application state that requires fast access, while Amazon EventBridge and Amazon SQS will help decouple business processes.
+
+This event-driven design means that activities in one module can trigger relevant actions in another without requiring every component to communicate through tightly coupled application logic.
+
+For example, an order submission can trigger payment confirmation, kitchen notification and subsequent order-state updates through the platform's event-processing workflows.
+
+## Security, Availability and Deployment Strategy
+
+Security and operational reliability are important considerations because the platform will handle customer information, payment-related integrations and business transactions.
+
+The proposed architecture includes several AWS security and monitoring services.
+
+**Amazon Cognito** will manage customer and staff authentication.
+
+**AWS WAF** will provide protection against common web application threats.
+
+**AWS Secrets Manager** will securely manage sensitive integration credentials, including Paystack API keys.
+
+**AWS KMS** will support encryption key management.
+
+**AWS CloudTrail** will provide an audit trail of account activity, while **Amazon CloudWatch** will support application monitoring, logging and alarms.
+
+The proposed deployment region is AWS Africa (Cape Town), af-south-1. Amazon CloudFront will distribute application content through its edge network to improve access for customers across Nigeria.
+
+The design also considers offline-capable POS operations, allowing queued transactions to synchronise when connectivity returns.
+
+## Expected Business Impact and Success Metrics
+
+The proposed platform is intended to improve operational visibility, customer experience and management decision-making.
+
+The Statement of Work defines baseline measurements and targets for the first three and twelve months. These are project targets, not confirmed post-deployment results.
+
+| Performance Indicator | Current Baseline | 3-Month Target | 12-Month Target |
+| --- | --- | --- | --- |
+| Online order percentage | ~15% | 35% | 55% |
+| Average preparation time | ~25 min | 18 min | 14 min |
+| On-time delivery rate | ~65% | 82% | 90% |
+| Inventory variance | ~12% | 6% | 3% |
+| Customer repeat rate | ~30% | 42% | 55% |
+| Monthly revenue | ₦12.5M | ₦15.6M | ₦20M |
+| Food waste | ~8% | 5% | 3% |
+| Loyalty programme enrolment | Not available | 400 members | 1,500 members |
+
+These targets establish a framework for measuring the platform's business value.
+
+For example, increasing online orders from approximately 15% to 55% over twelve months would represent a substantial shift towards digital ordering. Reducing average preparation time from approximately 25 minutes to 14 minutes would also indicate improved coordination between order intake and kitchen execution.
+
+Similarly, reducing inventory variance and food waste would give management better control over ingredient consumption and purchasing decisions.
+
+Actual performance will need to be measured after deployment against the baseline established during the discovery phase.
+
+## A Structured 14-Week Implementation Roadmap
+
+The proposed engagement follows four delivery phases over fourteen weeks.
+
+**Phase 1: Discovery and Architecture — Weeks 1–2**
+
+Arthurite will work with Tillaz Place stakeholders to document existing workflows, collect menu and recipe information, assess order volumes and finalise the AWS architecture.
+
+**Phase 2: Core Platform Development — Weeks 3–8**
+
+This phase covers the development of the database, backend services, customer ordering PWA, kitchen display, POS module and inventory engine.
+
+**Phase 3: Delivery, Loyalty and Integration — Weeks 9–11**
+
+The team will implement rider tracking, delivery workflows, customer loyalty capabilities and end-to-end integration across the platform.
+
+**Phase 4: Analytics, Testing and Go-Live — Weeks 12–14**
+
+The final phase includes QuickSight dashboards, user acceptance testing, performance tuning, staff training, documentation and production deployment.
+
+This phased approach is intended to provide clear delivery milestones while allowing the restaurant to validate functionality before production launch.
+
+## Demonstrating AWS Travel and Hospitality Competency
+
+The Tillaz Place solution demonstrates how AWS cloud services can support practical challenges within the food and beverage industry.
+
+Its architecture maps to several relevant AWS Travel and Hospitality competency areas:
+
+- **Food and Beverage:** Digital ordering, menu management, kitchen operations and POS.
+- **Inventory and Supply Chain:** Recipe-linked stock management, ingredient deductions and waste tracking.
+- **Customer Engagement:** Loyalty rewards, customer profiles and targeted promotions.
+- **Digital Ordering:** Mobile-first PWA and payment integration.
+- **Delivery and Logistics:** GPS tracking, geofencing and automated dispatch.
+- **Analytics and Business Intelligence:** Sales reporting, menu performance and operational dashboards.
+
+By bringing these capabilities together, Arthurite demonstrates an approach to building integrated, cloud-native platforms for restaurant businesses.
+
+## Conclusion: Building a More Connected Future for Restaurant Operations
+
+Restaurant digital transformation is not simply about putting a menu online. It requires connecting the entire operational journey, from the moment a customer places an order to kitchen preparation, delivery, inventory consumption and business reporting.
+
+The proposed AWS-powered platform for Tillaz Place addresses this requirement through a unified architecture that connects customer experience with the systems responsible for running the restaurant.
+
+With its mobile-first ordering experience, real-time kitchen management, location-enabled delivery operations, recipe-linked inventory and Amazon QuickSight dashboards, the solution is designed to give Tillaz Place a stronger foundation for operational efficiency and future growth.
+
+For Arthurite Integrated, the engagement also demonstrates how AWS serverless and event-driven architecture can be applied to real-world food and beverage challenges.
+
+As restaurants continue to embrace digital experiences, integrated cloud platforms will play an increasingly important role in helping operators improve service delivery, understand their customers and make better business decisions.
+
+**Interested in modernising your restaurant or food and beverage operations?**
+
+[Arthurite Integrated](https://arthuriteintegrated.com/) helps businesses design and build cloud-native solutions that connect operations, improve visibility and support scalable growth.
+
+Contact our team at [**Info@arthuriteintegrated.com**](mailto:Info@arthuriteintegrated.com) to discuss how AWS-powered solutions can support your business transformation.

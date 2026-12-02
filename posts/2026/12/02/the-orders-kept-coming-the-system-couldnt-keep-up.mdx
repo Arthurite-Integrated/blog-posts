@@ -1,0 +1,196 @@
+---
+title: "The Orders Kept Coming. The System Couldn't Keep Up."
+excerpt: "It was the biggest sales promotion the company had ever launched."
+date: 2026-12-02
+author: "Arthurite Integrated"
+category: "Cloud"
+cover: the-orders-kept-coming-the-system-couldnt-keep-up-cover.jpg
+featured: false
+---
+**Author:** Adekunle Kehinde Fisayo  
+*Web Engineer, Arthurite Integrated*
+
+It was the biggest sales promotion the company had ever launched.
+
+The marketing team had spent weeks preparing for it. Discounts were announced, advertisements went live, and customers started placing orders almost immediately.
+
+At first, everything looked perfect.
+
+Then the orders started coming faster than the system could process them.
+
+The payment service was handling requests, the inventory system was updating stock, and the notification service was sending confirmation emails. Each part of the application depended on the others to complete its work.
+
+But one service began responding slowly.
+
+Payment requests started timing out while waiting for other operations. Inventory updates were delayed. Confirmation emails weren't being sent on time. Before long, the entire application was struggling.
+
+The company had prepared for more customers. It hadn't prepared for what would happen when its internal services couldn't keep up with one another.
+
+This is a common challenge in application architecture: **when every service depends on another service responding immediately, one slowdown can affect the entire system.**
+
+So how do you build an application that can keep accepting work even when some components are temporarily busy?
+
+One answer is event-driven architecture.
+
+## The problem with making everything wait
+
+Imagine placing an order online.
+
+The application receives the request, processes the payment, updates inventory, creates an order record, and sends a confirmation email.
+
+In a tightly coupled, synchronous design, these operations may depend on one another completing successfully before the overall request can finish.
+
+That approach can work perfectly well for many applications. Synchronous communication isn't inherently bad.
+
+The problem appears when a system has to handle sudden bursts of activity or when a downstream service becomes slow or unavailable.
+
+If one component takes longer than expected, other components may be left waiting. Requests can accumulate, connections remain occupied, and timeouts begin to spread.
+
+Adding more servers might help with some capacity problems, but it doesn't automatically remove these dependencies.
+
+Sometimes, the application needs a different way to coordinate work.
+
+## Let the work wait, not the customer
+
+This is where **Amazon Simple Queue Service (Amazon SQS)** becomes useful.
+
+Amazon SQS is a fully managed message queuing service. It allows application components to communicate without requiring the receiving component to process every request immediately.
+
+Instead of sending an order directly to a service and waiting for it to finish, an application can place a message describing the work into an SQS queue.
+
+The message stays there until a consumer retrieves and processes it.
+
+Think of a queue at a busy restaurant.
+
+Customers place their orders, the kitchen receives them, and meals are prepared as capacity allows. The kitchen doesn't need to stop accepting orders simply because several meals are already being prepared.
+
+Amazon SQS provides a similar mechanism for application workloads.
+
+For our online store, an order can be accepted and placed into a queue. Separate processing components can retrieve messages and handle tasks such as inventory updates, order fulfilment, or notifications.
+
+The application can absorb incoming work while its processing components work through the backlog.
+
+This is particularly useful during traffic spikes because the queue helps separate the rate at which work arrives from the rate at which it gets processed.
+
+However, queueing doesn't eliminate capacity limits. If messages arrive faster than consumers can process them for a sustained period, the queue will continue to grow. Teams still need to monitor queue depth and scale processing capacity appropriately.
+
+## What happens when the workers are ready?
+
+A queue needs consumers: the application components responsible for processing messages.
+
+**AWS Lambda** can serve this purpose.
+
+Lambda is a serverless compute service that runs code in response to events without requiring developers to manage the underlying servers.
+
+It integrates with Amazon SQS through event source mappings. Lambda can poll the queue, retrieve messages in batches, and invoke the function to process them.
+
+For example, when a new order message becomes available, a Lambda function can process the order, update the appropriate records, or trigger another business operation.
+
+As demand increases, Lambda can scale the number of concurrent function invocations, subject to configured concurrency limits, service quotas, and the capacity of downstream systems.
+
+This gives businesses a way to process queued workloads without maintaining a fleet of servers that must remain active at all times.
+
+One important detail: SQS event source mappings can deliver messages more than once. Applications should therefore be designed with idempotency in mind, so processing the same message again doesn't accidentally create duplicate orders or charge a customer twice.
+
+## Not every service needs to know everything
+
+Queues are useful when one component needs to hand work to another. But larger applications often need to communicate through events that multiple services may be interested in.
+
+Consider what happens after a successful order.
+
+The inventory service needs to know that stock should be adjusted. The notification service needs to send a confirmation. The analytics system may need to record the purchase.
+
+Instead of making the order service call every component directly, it can publish an event describing what happened.
+
+This is where **Amazon EventBridge** comes in.
+
+EventBridge is a serverless event bus that helps applications route events between producers and consumers using rules.
+
+For example, an application can publish an `OrderPlaced` event. EventBridge can evaluate that event against configured rules and route matching events to the appropriate targets.
+
+The notification component receives the event it needs. An analytics workflow can receive it too. Other services can respond without the original order service having to manage every integration itself.
+
+This makes it easier to add new capabilities as the business grows.
+
+Amazon SQS and EventBridge solve related but different problems:
+
+- SQS is primarily a message queue. It holds messages until consumers retrieve and process them.
+- EventBridge is an event routing service. It routes events to targets based on configured rules.
+
+They can also work together. EventBridge can route matching events to an SQS queue, allowing a receiving service to process those events asynchronously.
+
+## What if a message keeps failing?
+
+No production system is perfect.
+
+A message might contain invalid data, trigger an application error, or encounter a temporary dependency failure.
+
+If a consumer repeatedly fails to process a message, the system needs a way to prevent that message from disrupting normal processing indefinitely.
+
+Amazon SQS supports **Dead-Letter Queues (DLQs)** for this purpose.
+
+A DLQ is a separate queue where messages can be moved after they have been received unsuccessfully a configured number of times.
+
+This allows teams to isolate problematic messages, investigate why processing failed, and decide whether they can safely be corrected and retried.
+
+For example, if an order message repeatedly fails because of invalid product information, it can be moved to a DLQ rather than continuing to interfere with normal processing.
+
+DLQs are an important part of building reliable asynchronous applications, but they still need monitoring and operational procedures. A message sitting in a DLQ is a problem that needs attention, not a problem that has automatically been solved.
+
+## You can't manage what you don't monitor
+
+Introducing queues and asynchronous processing changes how an application behaves.
+
+Instead of measuring only whether an API request succeeded, teams also need to understand how quickly queued work is being processed.
+
+**Amazon CloudWatch** provides monitoring capabilities that help teams observe their AWS applications and infrastructure.
+
+For an SQS-based architecture, useful metrics include:
+
+- Approximate number of messages waiting in the queue.
+- Age of the oldest message.
+- Number of messages being processed.
+- Messages sent to a dead-letter queue.
+- Lambda invocation errors, duration, and throttling.
+
+These metrics help developers identify when processing capacity is falling behind incoming demand.
+
+For example, if the number of messages waiting in a queue keeps increasing, the application may be receiving work faster than its consumers can handle it.
+
+Teams can use CloudWatch alarms to notify them when important thresholds are reached and investigate before the backlog becomes a serious operational problem.
+
+## What the online store should have built
+
+Let's return to the company from our opening story.
+
+Instead of making every service wait for the previous operation to finish, the business redesigns parts of its order-processing workflow.
+
+When a customer places an order, the application validates the request and records the order. Work that can happen asynchronously is published to Amazon SQS.
+
+AWS Lambda processes queued messages, handling tasks such as inventory updates and order-related workflows.
+
+When an order is successfully placed, the application can publish an event to Amazon EventBridge. Other components can subscribe to the events they need, such as order notifications and analytics processing.
+
+If a message repeatedly fails, an SQS Dead-Letter Queue isolates it for investigation.
+
+Amazon CloudWatch monitors queue activity, processing failures, and application performance.
+
+The result is an architecture where individual components can work more independently.
+
+A notification service slowing down doesn't necessarily have to stop the order service from accepting new work. A temporary processing delay can be managed through a queue rather than immediately turning into a chain reaction across the application.
+
+Of course, critical operations still need careful design. Payment processing, inventory consistency, order status, and duplicate message handling must be addressed explicitly. Event-driven architecture doesn't remove these responsibilities; it gives teams better tools for managing them.
+
+## Build systems that can handle the unexpected
+
+As businesses grow, their applications face more than just an increase in website visitors.
+
+They face unpredictable workloads, temporary service failures, and dependencies that become harder to manage as new features are introduced.
+
+Amazon SQS, Amazon EventBridge, AWS Lambda, and Amazon CloudWatch provide building blocks for creating systems that can accept, distribute, process, and monitor work more effectively.
+
+The goal isn't to make every application asynchronous or introduce queues everywhere. It's to identify where services are too tightly coupled and where separating work can improve resilience and scalability.
+
+At **Arthurite Integrated**, we help businesses design and build AWS solutions that support real operational demands. From serverless application development to event-driven architectures and cloud infrastructure optimisation, we help organisations build systems that can grow without making every increase in demand a crisis.
+
+Because a successful business shouldn't have to turn customers away simply because one part of its application needs more time to catch up.

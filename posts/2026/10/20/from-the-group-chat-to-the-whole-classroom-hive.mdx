@@ -14,6 +14,8 @@ Instructors, bootcamps, and corporate training teams across Nigeria were running
 
 ## The Solution: High-Throughput Learning Platform Integrated with SAP SuccessFactors Learning
 
+![Hive (tryhive.app) AWS Architecture with SAP SuccessFactors Learning](../../../../images/hive-aws-sap-successfactors-architecture.jpg)
+
 Delivered by Arthurite Integrated alongside Fernwood Systems and DDB AI, Hive (tryhive.app) runs on AWS (us-east-1 primary with eu-west-1 warm-standby DR) as a durable learning foundation with automated SAP SuccessFactors LMS synchronization:
 
 - **Media Delivery & Application Tier:** Private lesson videos, PDFs, assignments, and recordings are stored in encrypted Amazon S3 buckets with automated lifecycle rules and delivered globally through Amazon CloudFront with Origin Access Control (OAC). The web application, REST API, and background workers run on Amazon EC2 (t3.large) inside an Auto Scaling Group behind an Application Load Balancer protected by AWS WAF and AWS Shield Standard, administered exclusively via AWS Systems Manager (zero inbound SSH).

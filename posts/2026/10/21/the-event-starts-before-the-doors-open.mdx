@@ -14,6 +14,8 @@ Event organizers using Tavern Central (taverncentral.com) face sharp, unpredicta
 
 ## The Solution: 100% Serverless Event SaaS Integrated with SAP S/4HANA Finance & SAP SuccessFactors
 
+![TavernCentral AWS Serverless SaaS Architecture with SAP S/4HANA Finance and SAP SuccessFactors](../../../../images/taverncentral-aws-sap-serverless-architecture.jpg)
+
 Arthurite Integrated engineered Tavern Central in AWS (us-east-1 primary, eu-west-1 DR) using AWS CDK (TypeScript) as a fully serverless platform with automated, auditable SAP integrations:
 
 - **Serverless Core & Multi-Tenant Isolation:** Amazon CloudFront and Amazon API Gateway (protected by AWS WAF with 100 req/min IP rate limiting and Bot Control) route requests to AWS Lambda functions. Amazon Cognito enforces tenant-scoped JWT isolation. All event, registration, and ticket data sits in a single-table Amazon DynamoDB On-Demand database with 35-day point-in-time recovery, while Amazon S3 stores event assets, QR codes, and exports with versioning, S3 Object Lock (WORM) on financial exports, and automated NDPA-aligned lifecycle deletion (30 days for exports, 90 days for QR codes).

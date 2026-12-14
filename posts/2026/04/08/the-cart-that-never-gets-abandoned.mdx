@@ -14,6 +14,8 @@ Small, mid-market, and enterprise retailers selling through WhatsApp and Telegra
 
 ## The Solution: AI Conversational Commerce Connected to SAP S/4HANA on AWS
 
+![CheckOut AWS Architecture with SAP S/4HANA Integration](../../../../images/checkout-aws-sap-s4hana-architecture.jpg)
+
 Arthurite Integrated built Checkout in AWS (us-east-1), pairing an always-on conversational AI sales frontend with a private, real-time SAP S/4HANA integration layer:
 
 - **Conversational AI & Commerce Tier:** Shoppers interact on WhatsApp and Telegram via Amazon API Gateway webhooks (protected by AWS WAF and AWS Shield Standard). An Elastic Load Balancer distributes traffic across an Amazon EC2 Auto Scaling Group running the Bun/Hono backend, with PostgreSQL (pgvector) and Redis on KMS-encrypted Amazon EBS volumes. Amazon Bedrock powers the 24/7 AI sales agent, while AWS Amplify hosts the unified merchant dashboard.

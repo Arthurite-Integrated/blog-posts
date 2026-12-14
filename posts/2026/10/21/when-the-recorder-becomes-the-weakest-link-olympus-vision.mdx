@@ -16,6 +16,8 @@ For enterprise and commercial facilities running SAP Enterprise Asset Management
 
 ## The Solution: Edge-to-Cloud Surveillance Integrated with SAP EAM on AWS
 
+![Olympus Vision CCTV to SAP EAM Architecture on AWS](../../../../images/olympus-vision-aws-sap-eam-architecture.jpg)
+
 Arthurite Integrated architected Olympus Vision on AWS (eu-west-1, Ireland) to replace on-premises recorders with a scalable, event-driven cloud archive directly connected to SAP Enterprise Asset Management (EAM):
 
 - **Edge Ingestion and Device Security:** Raspberry Pi edge nodes (with 1–2 TB local SSD buffering for cellular outages) ingest up to 16 RTSP/ONVIF IP camera streams per site and authenticate to AWS IoT Core using per-device asymmetric X.509 certificates over mutual TLS (mTLS). AWS IoT Device Defender monitors for edge tampering or anomalous traffic.

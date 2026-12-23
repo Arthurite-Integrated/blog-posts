@@ -1,0 +1,28 @@
+---
+title: "Scaling Industrial Distribution: How Dozzy Group Modernized SAP S/4HANA on AWS with AI-Driven Order-to-Cash"
+excerpt: "How Arthurite Integrated migrated Dozzy Group's core SAP S/4HANA landscape to Multi-AZ AWS and built a keep-the-core-clean generative AI order-to-cash extension achieving 99.95% availability and sub-5-second automated invoicing."
+date: 2026-12-23
+author: "Arthurite Integrated"
+category: "Cloud"
+cover: dozzy-group-sap-s4hana-modernization-aws-cover.jpg
+featured: false
+---
+
+## The Challenge: On-Premises SAP Bottlenecks Across Four Commercial Hubs
+
+Founded in 1982, Dozzy Group Nigeria is an indigenous industrial conglomerate operating across downstream oil & gas, Powerflo lubricants, industrial gases, and FMCG across four major commercial hubs. As transaction volumes grew, Dozzy Group’s on-premises SAP ERP landscape struggled with hardware aging, rigid scaling during peak distribution windows, and slow manual order entry. Distributors and industrial buyers needed 24/7 ordering and instant invoicing across diverse product lines, but disconnected customer-service channels forced staff to manually key orders and generate invoices inside SAP—creating fulfillment delays, pricing inconsistencies, and high support overhead.
+
+## The Solution: Multi-AZ SAP S/4HANA on AWS with Side-by-Side AI Extensibility
+
+Arthurite Integrated migrated and modernized Dozzy Group’s core SAP S/4HANA (SD, MM, and FI/CO) workload onto AWS inside an isolated production VPC (10.0.0.0/16) spanning two Availability Zones (AZ-A and AZ-B), pairing a resilient SAP core with a "keep-the-core-clean" serverless AI extension layer:
+
+- **SAP S/4HANA Core Landscape on AWS:** Deployed using AWS Launch Wizard for SAP on SAP-certified memory-optimized Amazon EC2 (r6i.4xlarge / r6i.8xlarge) instances running SUSE Linux Enterprise Server (SLES) for SAP Applications. The database tier uses SAP HANA System Replication (HSR) in synchronous Multi-AZ mode with Pacemaker high-availability clustering, while the application tier runs redundant ASCS/ERS (ABAP SAP Central Services / Enqueue Replication Server) and Primary/Additional Application Servers (m6i.2xlarge) behind SAP Web Dispatcher and a Network Load Balancer.
+- **SAP-Certified Storage & Automated Backups:** `/hana/data` and `/hana/log` volumes run on KMS-encrypted Amazon EBS gp3 / io2 volumes tuned for SAP HANA IOPS throughput, with Amazon EFS hosting shared `/usr/sap/trans` directories. AWS Backint Agent for SAP HANA streams automated full and log backups directly to Amazon S3 with versioning, S3 Object Lock, and lifecycle archival to S3 Glacier for 7-year financial retention.
+- **Side-by-Side AI Order-to-Cash Extension:** To eliminate manual SAP order entry without modifying core ABAP code, Arthurite built a serverless omnichannel layer using Amazon Connect, Amazon Lex V2 (8 custom commerce intents), Amazon Bedrock, Amazon API Gateway (REST & WebSocket), AWS Step Functions, and VPC-isolated Python AWS Lambda microservices. Orders captured in chat validate live inventory and pricing against SAP S/4HANA OData APIs over AWS PrivateLink, post sales orders directly into SAP SD/FI, and trigger automated PDF invoice generation via Lambda and S3.
+- **SAP Operations, Security & IaC:** All infrastructure is provisioned via version-controlled Terraform / AWS CloudFormation and CI/CD pipelines (zero manual console changes). AWS Systems Manager for SAP, Amazon CloudWatch Application Insights for SAP HANA, AWS X-Ray, AWS WAF, AWS Config, and multi-region AWS CloudTrail (with S3 Object Lock and MFA Delete) govern security and end-to-end observability.
+
+## Measured Business & Technical Outcomes
+
+- **SAP Availability & Throughput:** Achieved 99.95% platform availability and sustained 1,000 TPS across the AI-to-SAP order pipeline with under 500 ms median API latency.
+- **Automated SAP Order-to-Invoice Speed:** Automated PDF invoice generation and SAP sales order posting complete in under 5 seconds with 99% autonomous intent containment (≥95% intent accuracy).
+- **Audit & Compliance Readiness:** 100% immutable audit trails and automated 7-year SAP backup/invoice retention in S3 Glacier.

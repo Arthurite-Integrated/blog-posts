@@ -1,0 +1,28 @@
+---
+title: "Zero Compromises on Safety Data: Hosting ISO-Certified SAP EHS on a Governed AWS Landing Zone for ZeroIncidenceCrew"
+excerpt: "How Arthurite Integrated architected a governed Multi-Account AWS Landing Zone in Cape Town (af-south-1) to host Multi-AZ SAP S/4HANA EHS, achieving ISO 45001 and ISO 27001 certification and unlocking ~$485,000 in enterprise contracts."
+date: 2026-12-23
+author: "Arthurite Integrated"
+category: "Cloud"
+cover: zeroincidencecrew-sap-ehs-aws-landing-zone-cover.jpg
+featured: false
+---
+
+## The Challenge: Unsecured Safety Records Stalling Enterprise Contracts
+
+ZeroIncidenceCrew, a Nigeria-headquartered workplace safety consulting and incident-management organization serving manufacturing, construction, and oil & gas enterprises, needed to transition away from spreadsheets, email, and fragmented self-hosted tools to an enterprise-grade SAP Environment, Health, and Safety (SAP EHS) on SAP S/4HANA foundation. Enterprise oil & gas clients required strict ISO 45001, ISO 27001, NDPR, and POPIA compliance—including customer-managed encryption, immutable audit trails, and African data residency—before releasing nearly $500,000 in stalled contracts.
+
+## The Solution: Multi-Account AWS Landing Zone Hosting Multi-AZ SAP S/4HANA EHS
+
+Arthurite Integrated architected a security-first AWS Organizations / AWS Control Tower Multi-Account Landing Zone in Africa (Cape Town) af-south-1 (with cross-region disaster recovery in eu-west-1 Ireland) to host ZeroIncidenceCrew’s SAP S/4HANA EHS and compliance portal:
+
+- **Governed Multi-Account SAP Isolation:** Dedicated Production and Staging workload accounts sit inside the Workloads OU, strictly separated from the Security Tooling account and an immutable Log Archive account. Service Control Policies (SCPs) prevent any workload administrator from disabling CloudTrail, GuardDuty, or Config, or deleting S3 Object Lock audit buckets.
+- **Multi-AZ SAP S/4HANA EHS Architecture:** Inside the Production VPC (10.0.0.0/16), SAP S/4HANA EHS application servers and ASCS/ERS run in private application subnets (10.0.2.0/24, 10.0.5.0/24) across af-south-1a and af-south-1b behind an internal/external Application Load Balancer / SAP Web Dispatcher enforcing TLS 1.3. The SAP HANA database tier runs in isolated private data subnets (10.0.3.0/24, 10.0.6.0/24) with Multi-AZ SAP HANA System Replication (HSR) and zero route to the public internet or NAT gateways.
+- **Data Residency, Immutability & Cross-Region DR:** All SAP HANA EBS volumes, AWS Backint Agent backups, and incident evidence repositories in Amazon S3 are encrypted with AWS KMS Customer-Managed Keys (CMKs) with automatic rotation. S3 buckets use S3 Object Lock (COMPLIANCE mode) and continuous Cross-Region Replication (CRR) to eu-west-1 for geographic disaster recovery. All AWS service calls traverse VPC Endpoints (AWS PrivateLink).
+- **Continuous Compliance & SAP Monitoring:** AWS Systems Manager for SAP, Amazon CloudWatch Application Insights for SAP HANA, Amazon GuardDuty, AWS Security Hub, AWS Config, and VPC Flow Logs deliver automated compliance validation and drift detection via CloudFormation CI/CD pipelines.
+
+## Measured Business & Technical Outcomes
+
+- **Certifications & Revenue Unlocked:** Achieved ISO 45001 (Q3 2025) and ISO 27001 (Q4 2025) certifications, raising the security compliance score from 45% to 98% and unlocking ~$485,000 in stalled enterprise contracts within 4 months.
+- **SAP High Availability & Zero Breaches:** Demonstrated under 60-second Multi-AZ database failover (exceeding the 2-hour RTO / 5-minute RPO target) with zero data breaches and zero root account logins over 10+ months.
+- **Audit Efficiency:** Cut regulatory audit preparation and evidence response time to under 2 hours, lifting client satisfaction among security-conscious enterprises from 71% to 94% and generating an estimated $70,000+ in annual operational value.

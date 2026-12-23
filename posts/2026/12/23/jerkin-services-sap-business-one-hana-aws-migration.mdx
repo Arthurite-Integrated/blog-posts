@@ -1,0 +1,28 @@
+---
+title: "Eliminating Costly Downtime: How Jerkin Services Migrated SAP Business One on HANA to Multi-AZ AWS"
+excerpt: "How Arthurite Integrated migrated Jerkin Services' SAP Business One on SAP HANA landscape to Multi-AZ AWS in af-south-1, eliminating $8,000/month in downtime losses and cutting ERP administration overhead by 80%."
+date: 2026-12-23
+author: "Arthurite Integrated"
+category: "Cloud"
+cover: jerkin-services-sap-business-one-hana-aws-migration-cover.jpg
+featured: false
+---
+
+## The Challenge: $8,000/Month in Downtime Losses from Aging On-Premises ERP Hardware
+
+Jerkin Services, a high-growth commercial facility and cleaning services provider, ran its core scheduling, billing, procurement, and dispatch operations on an aging on-premises SAP Business One (SAP B1) on SAP HANA server. Frequent power and hardware outages cost the company roughly $8,000 per month in lost bookings and SLA penalties, while IT and operations staff spent 12 hours every week on manual database maintenance, backup checks, and service restarts.
+
+## The Solution: Zero-Disruption SAP Business One on HANA Migration to af-south-1
+
+Following the AWS Migration Acceleration Program (MAP) methodology (Assess → Mobilize → Migrate & Modernize), Arthurite Integrated migrated Jerkin Services’ SAP Business One on SAP HANA landscape and customer booking portal to AWS af-south-1 (Cape Town):
+
+- **SAP-Certified Multi-AZ Infrastructure:** Using AWS Application Migration Service (MGN) and SAP HANA Backup/Restore for minimal cutover downtime, Arthurite deployed the SAP HANA database on SAP-certified Amazon EC2 (r6i.2xlarge / r6i.4xlarge) instances with Multi-AZ SAP HANA System Replication (HSR) and SLES for SAP Applications. The SAP Business One Service Layer and web booking tier run across two Availability Zones on Amazon EC2 (c5.4xlarge / m6i.2xlarge) behind an Application Load Balancer and Amazon Route 53 health checks.
+- **Automated SAP Backups & Event-Driven Notifications:** AWS Backint Agent for SAP HANA automates daily full and 15-minute log backups to KMS-encrypted Amazon S3 buckets with lifecycle tiering. AWS Lambda and Amazon SNS integrate with the SAP Business One Service Layer to trigger automated booking confirmations, technician dispatch alerts, and billing notifications.
+- **FinOps & 3-Year TCO Optimization:** To maximize ROI beyond reliability gains, Arthurite built a structured 3-year AWS FinOps roadmap—right-sizing non-production SAP instances with AWS Instance Scheduler and transitioning steady-state production SAP HANA and application compute to 1-Year (35% savings) and 3-Year Compute Savings Plans (55% savings).
+- **Managed SAP Operations:** AWS Systems Manager for SAP, Amazon CloudWatch Application Insights for SAP HANA, and automated AWS Backup policies replaced manual server administration.
+
+## Measured Business & Technical Outcomes
+
+- **Downtime Eliminated:** Eliminated $8,000/month ($96,000/year) in downtime-driven revenue loss and recovered $54,000 in documented Year 1 revenue.
+- **80% Reduction in SAP Admin Overhead:** Cut weekly infrastructure and ERP administration from 12 hours/week to 2.5 hours/week through AWS Systems Manager and Backint automation.
+- **Rapid Payback:** Achieved a 1.4-month payback period on the $18,000 migration investment, with a projected 3-year quantified operational benefit of $290,816 and 35%–55% AWS infrastructure cost reduction in Years 2–3 via committed pricing.

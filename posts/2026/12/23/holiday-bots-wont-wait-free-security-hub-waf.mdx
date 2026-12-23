@@ -1,0 +1,90 @@
+---
+title: "Holiday Bots Won’t Wait: Free Security Hub + WAF"
+excerpt: "AWS just made Security Hub core free and taught AWS WAF to block eleven agentic attack frameworks. Here is how to lock down your cloud before the holidays."
+date: 2026-12-23
+author: "Arthurite Integrated"
+category: "Cloud"
+cover: holiday-bots-wont-wait-free-security-hub-waf-cover.png
+featured: false
+---
+**Author:** Akinsanya Daniel  
+*Web Developer, Arthurite Integrated*
+
+It is late December. Out-of-office messages are flying, group chats have officially traded sprint tickets for holiday plans, and everyone on your engineering team is trying to unplug before Christmas and New Year’s.
+
+You know who did *not* put up an out-of-office reply? Automated AI attack bots.
+
+While humans are off celebrating, threat actors are running **Agentic Offensive Frameworks**: essentially autonomous security-hunting bots that scan public APIs, poke at login endpoints, and chain vulnerabilities together at machine speed while nobody is watching the dashboard.
+
+The good news? Just last week, AWS dropped three timely security upgrades, on December 14, 16, and 17, that make locking down your cloud before the holidays dramatically easier (and a whole lot cheaper). By pairing **AWS Security Hub’s newly free core capabilities** with the updated **AWS WAF Amazon IP reputation list** (and optionally **AWS Network Firewall**), your team can keep automated holiday scanners outside the gate without buying an enterprise-sized security suite.
+
+## Why December Is Prime Time for Autonomous Bots
+
+Legacy attack scripts were noisy and clunky. If you blocked a single bad IP or threw a slightly weird endpoint path at them, they usually gave up and moved on. Modern agentic offensive frameworks are a different breed: they automate reconnaissance, actively hunt for weaknesses in web apps and APIs, and rapidly swap source IP addresses whenever they hit a wall.
+
+When engineering teams run skeleton crews for the holidays, two classic blind spots tend to hurt the most:
+
+1. **Alert Scatter:** One engineer gets an Amazon GuardDuty email, an Inspector finding sits quietly in another tab, Macie spots a sensitive file in a different Region, and nobody puts the pieces together until January.
+2. **Slow Edge Defenses:** By the time someone wakes up on Boxing Day to add a manual firewall rule, automated scanners have already spent hours knocking on every open door in your account.
+
+## One Free Command Center: Security Hub Core Drops the Paywall
+
+On December 16, 2026, AWS announced that **Security Hub core capabilities are now available at no additional charge** across all AWS commercial Regions where Security Hub is offered. Previously, getting into Security Hub meant paying for the **Essentials** plan. Now, small and midsize teams can turn on the core platform for free and leave Essentials strictly optional.
+
+Think of Security Hub core as turning four separate smoke alarms into one clean control panel right before you leave the house for the holidays. At no extra cost, you get a unified console and summary dashboard, cross-account and cross-Region aggregation of findings normalized in the Open Cybersecurity Schema Framework (OCSF) format from **GuardDuty**, **Inspector**, **Security Hub CSPM**, and **Macie**, automation rules that automatically update findings, built-in **Jira Cloud** and **ServiceNow** ticket creation, **Amazon EventBridge** integration, and **AWS Organizations** management.
+
+![Four scattered security alarms for GuardDuty, Inspector, Security Hub CSPM, and Macie merging into one Security Hub control panel](../../../../images/holiday-bots-wont-wait-figure-1.png)
+
+*Figure 1: Turning four scattered alarms (GuardDuty, Inspector, Security Hub CSPM, and Macie) into one calm Security Hub control panel before the holidays.*
+
+> **The Honest Fine Print: Check These Three Details Before Flipping the Switch**
+>
+> - **It aggregates findings; it does not create them for free:** Security Hub core is the mailbox, not the mail carrier. You still pay standard individual pricing for the underlying detection services you choose to turn on, such as GuardDuty, Inspector, Security Hub CSPM, or Macie.
+> - **Know where the Essentials line sits:** Correlated attack-path exposure findings, remediation plans, resource and AI inventory, SBOMs, network scanning, unused-access findings, and Azure or Google Cloud integrations stay inside the paid **Essentials** plan (which offers a 30-day trial per account and Region, with AWS pricing page examples illustrating $3.75 per resource unit, where one EC2 instance counts as one unit and a Lambda function counts as 1/12). Threat Analytics is also a separate add-on at $4.00 per million CloudTrail management events.
+> - **Watch out for the accidental-toggle traps:** In a standalone account, go to the Security Hub console (Get started → Select capabilities), leave **Enable Security Hub** selected, and *leave the extra capability checkboxes blank* if you only want the free core. Behind the scenes, enabling creates the `AWSServiceRoleForSecurityHubV2` service-linked role and one service-linked configuration recorder per Region. And if you run an **AWS Organization**, be extra careful: AWS warns that pushing a configuration policy enabling Security Hub *without* Essentials can accidentally switch Essentials off on accounts that already use it.
+
+## Bouncing AI Attack Bots at the Door: AWS WAF + Network Firewall
+
+Having one clean dashboard handles visibility. **AWS WAF** handles the actual bouncer duty at your front door.
+
+On December 17, 2026, AWS updated the **Amazon IP reputation list** managed rule group (`AWSManagedRulesAmazonIpReputationList`, requiring 25 WCUs) so its `AWSManagedIPReputationList` rule automatically detects and blocks requests originating from infrastructure tied to **eleven Agentic Offensive Frameworks**: ARTEX, Cairn, CyberStrike, CyberStrike AI, HexStrike, PentAGI, RedAmon, RedCell, ScopeWeaver, Strix, and Xalgorix. AWS feeds that blocklist using threat intelligence from multiple sources, including **MadPot**, Amazon’s own threat-intelligence honeypot system.
+
+The best part? There is **no additional feature charge** beyond standard AWS WAF pricing (which is based on web ACLs, rules, and requests through January 31, 2027, before shifting to protected resources and requests starting February 1, 2027), and because the rule group is unversioned, there is no static version bump to hunt down. Matches emit the `awswaf:managed:aws:amazon-ip-list:AWSManagedIPReputationList` label in CloudWatch metrics so you can easily audit what got turned away.
+
+![Attack bots changing disguises and source IP addresses at a velvet rope guarded by AWS WAF](../../../../images/holiday-bots-wont-wait-figure-2.png)
+
+*Figure 2: Automated frameworks rotate source IPs when blocked. Pair AWS WAF’s IP reputation list with Anonymous IP lists, rate-based rules, and Bot Control so disguised bots never sneak past the rope.*
+
+> **Two-Minute WAF Sanity Check Before You Pour the Holiday Chapman**
+>
+> - **Confirm it is actually set to Block, not Count:** If your web ACL already uses `AWSManagedRulesAmazonIpReputationList`, the update kicks in automatically, *unless* someone overrode the rule or group to Count while testing last quarter. Overriding to Count means WAF politely takes notes while the bots walk straight inside.
+> - **Check your proxy/load balancer path:** The rule inspects the source IP seen at the web-request origin. Behind certain proxies or load balancers, that can look like your own last proxy rather than the real client IP, so verify your request path before relying solely on source-IP blocking.
+> - **Layer up, because bots change outfits:** AWS explicitly notes that these frameworks rotate source IP addresses once blocked. Pair the IP reputation list with the **Anonymous IP list** managed rule group, **rate-based rules**, and (if your traffic warrants the extra fee) **AWS WAF Bot Control**.
+
+Want protection deeper down at the network layer too? Three days earlier, on December 14, 2026, **AWS Network Firewall** added active threat defense indicators for those exact same eleven frameworks inside the `AttackInfrastructure` managed rule group, inspecting inbound and outbound TCP, TLS, HTTP, and outbound UDP across all Network Firewall Regions (including GovCloud and China). Just keep two trade-offs in mind: active threat defense carries an **extra per-GB charge** on the pricing page, and because AWS’s docs do not lock in a single alert-vs-drop assumption everywhere, monitor and alert first to verify rules, and carve out an allow path if your own authorized red-team tools communicate with any of those frameworks.
+
+![Layered defense with AWS WAF at the application edge and AWS Network Firewall guarding core cloud workloads behind it](../../../../images/holiday-bots-wont-wait-figure-3.png)
+
+*Figure 3: Concentric defense in depth. Stacking AWS WAF at the application edge with AWS Network Firewall active threat defense keeps core cloud workloads behind multiple guarded checkpoints.*
+
+## A 15-Minute Holiday Lockdown Checklist
+
+Before your team officially signs off for the year, knock out these five quick wins so your alerts stay calm until January:
+
+1. **Enable Security Hub core only** in your standalone account, or designate a delegated administrator in AWS Organizations first (double-checking any existing Essentials policies before pushing changes).
+2. **Feed it only the finding sources you will actually act on** (like GuardDuty or Inspector) and set a budget alert so detection bills stay predictable.
+3. **Route real alerts to where people actually look:** Create automation rules to suppress intentionally accepted risks (with notes explaining why) and forward critical findings touching customer data, public storage, long-lived admin keys, or wide-open security groups straight to Jira Cloud, ServiceNow, or EventBridge.
+4. **Verify** `AWSManagedRulesAmazonIpReputationList` is active on your public web ACLs, set to Block rather than Count, and paired with rate-based rules and the Anonymous IP list.
+5. **Test Network Firewall active threat defense thoughtfully** if you need VPC-level inbound/outbound coverage, keeping an eye on the per-GB cost and your own authorized pen-testing traffic.
+
+## Enjoy the Holidays: Let the Cloud Do the Night Shift
+
+A free dashboard alone does not stop an attacker. It simply makes it far easier for your team to spot what matters and fix it fast. Pairing free Security Hub core visibility with automated WAF blocking against agentic offensive frameworks means you can hand the night shift back to AWS and enter 2027 without a holiday incident report waiting in your inbox.
+
+![A relaxed team enjoying the holidays while AWS Security Hub and AWS WAF run security around the clock](../../../../images/holiday-bots-wont-wait-figure-4.png)
+
+*Figure 4: Hand the night shift back to AWS. With free Security Hub visibility and automated edge blocking running 24/7, your team can finally unplug for December.*
+
+> **Need a Pre-New-Year Security Checkup?**
+>
+> At **Arthurite Integrated**, our AWS Advanced Tier Partner architects help businesses across Lagos and beyond tighten their Security Hub posture, harden AWS WAF rules against AI-driven threats, and build holiday-proof cloud security without wasting budget on tools they do not need. Want a quick pre-New-Year security checkup before everyone clocks out? Let’s lock it down together.

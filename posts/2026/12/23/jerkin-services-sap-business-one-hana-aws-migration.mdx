@@ -14,6 +14,8 @@ Jerkin Services, a high-growth commercial facility and cleaning services provide
 
 ## The Solution: Zero-Disruption SAP Business One on HANA Migration to af-south-1
 
+![Jerkin Services AWS Architecture with SAP Business One (af-south-1, Multi-AZ)](../../../../images/jerkin-services-sap-business-one-aws-architecture.jpg)
+
 Following the AWS Migration Acceleration Program (MAP) methodology (Assess → Mobilize → Migrate & Modernize), Arthurite Integrated migrated Jerkin Services’ SAP Business One on SAP HANA landscape and customer booking portal to AWS af-south-1 (Cape Town):
 
 - **SAP-Certified Multi-AZ Infrastructure:** Using AWS Application Migration Service (MGN) and SAP HANA Backup/Restore for minimal cutover downtime, Arthurite deployed the SAP HANA database on SAP-certified Amazon EC2 (r6i.2xlarge / r6i.4xlarge) instances with Multi-AZ SAP HANA System Replication (HSR) and SLES for SAP Applications. The SAP Business One Service Layer and web booking tier run across two Availability Zones on Amazon EC2 (c5.4xlarge / m6i.2xlarge) behind an Application Load Balancer and Amazon Route 53 health checks.

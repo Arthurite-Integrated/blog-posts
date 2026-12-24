@@ -14,6 +14,8 @@ ZeroIncidenceCrew, a Nigeria-headquartered workplace safety consulting and incid
 
 ## The Solution: Multi-Account AWS Landing Zone Hosting Multi-AZ SAP S/4HANA EHS
 
+![ZeroIncidenceCrew AWS Landing Zone with SAP S/4HANA EHS (af-south-1 + eu-west-1 DR)](../../../../images/zeroincidencecrew-sap-ehs-aws-landing-zone-architecture.png)
+
 Arthurite Integrated architected a security-first AWS Organizations / AWS Control Tower Multi-Account Landing Zone in Africa (Cape Town) af-south-1 (with cross-region disaster recovery in eu-west-1 Ireland) to host ZeroIncidenceCrew’s SAP S/4HANA EHS and compliance portal:
 
 - **Governed Multi-Account SAP Isolation:** Dedicated Production and Staging workload accounts sit inside the Workloads OU, strictly separated from the Security Tooling account and an immutable Log Archive account. Service Control Policies (SCPs) prevent any workload administrator from disabling CloudTrail, GuardDuty, or Config, or deleting S3 Object Lock audit buckets.

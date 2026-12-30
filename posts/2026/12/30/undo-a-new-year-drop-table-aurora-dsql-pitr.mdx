@@ -1,0 +1,94 @@
+---
+title: "Undo a New Year DROP TABLE: Aurora DSQL PITR"
+excerpt: "Multi-Region replication will not save you from a bad DROP TABLE. Amazon Aurora DSQL’s new point-in-time recovery will. Here is how to switch it on before New Year’s Eve."
+date: 2026-12-30
+author: "Arthurite Integrated"
+category: "Cloud"
+cover: undo-a-new-year-drop-table-aurora-dsql-pitr-cover.png
+featured: false
+---
+**Author:** Akinsanya Daniel  
+*Web Developer, Arthurite Integrated*
+
+It is December 30. The countdown playlists are queued, Lagos traffic is doing its usual end-of-year cardio, and everyone on your engineering team is mentally clocked out until January.
+
+Then, right as you start getting ready for New Year’s Eve, a single Slack ping lights up your phone:
+
+> *“Hey… quick question. Did someone just run that cleanup migration against prod?”*
+
+Nothing ruins a holiday faster than realizing high availability does not save you from human error. Multi-Region replication dutifully copies your accidental `DELETE FROM orders;` or `DROP TABLE` everywhere with strong consistency, which just means your mistake is now highly available too.
+
+Fortunately, **Amazon Aurora DSQL** dropped a stack of December 2026 upgrades that make entering 2027 a whole lot less stressful. Led by **Point-in-Time Recovery (PITR)** on December 10, followed by **savepoints**, **1,000 schemas per database**, **PostgreSQL triggers**, and **three-active multi-Region clusters** on December 16–17, AWS just closed some of the biggest practical gaps between serverless distributed SQL and day-to-day peace of mind.
+
+## High Availability Protects Against Outages, Not “Oops”
+
+Aurora DSQL was already built to shrug off infrastructure failures with active-active multi-Region availability and strong consistency. What teams were still sweating over was **application and human error**: a bad deployment script, an over-eager `UPDATE` missing its `WHERE` clause, or someone deleting the wrong cluster while cleaning up test environments before year-end.
+
+Before December 10, recovery leaned on periodic backups and snapshots, leaving gaps for anything written between backup runs. **Point-in-Time Recovery (PITR)** plugs that gap across every AWS Region where Aurora DSQL is available.
+
+![Multi-Region database replication copying an accidental DROP TABLE to every active peer Region at once](../../../../images/aurora-dsql-pitr-figure-1.png)
+
+*Figure 1: Multi-Region replication keeps your database online during infrastructure failures, but without PITR, a bad write or accidental `DROP TABLE` ripples cleanly across every active peer Region at once.*
+
+## Your New Year Ctrl+Z Button: Aurora DSQL PITR
+
+Once you switch PITR on, Aurora DSQL continuously backs up every committed change to your cluster, giving you a **zero recovery point objective (RPO)** inside a configurable **1-to-35-day recovery window**. When something goes sideways, you pick the moment right before the bad deploy and restore cleanly to a **brand-new cluster**, leaving the source cluster untouched.
+
+Here is what makes the launch genuinely practical when the pager goes off at midnight:
+
+- **Sub-second precision:** You can restore back to a precise moment, advertised with nanosecond restore precision, with the AWS CLI `pointInTime` target accepting ISO 8601 timestamps down to the millisecond, so you do not lose hours of legitimate transactions just to undo one bad script.
+- **Fast recovery at scale:** AWS reports restoring a 1 TB cluster in **about 5 minutes**, since Aurora DSQL does not copy all of your data before bringing the new cluster online (actual times vary by data size and workload).
+- **Deleted-cluster safety net:** Even if someone deletes a cluster while PITR is enabled, it sits in `DELETED` status until its recovery period runs out, letting you restore from `ACTIVE`, `IDLE`, `INACTIVE`, `PENDING_DELETE`, `DELETING`, or `DELETED` clusters.
+- **Built to sit beside AWS Backup:** PITR handles rapid, fine-grained operational rollbacks up to 35 days, while **AWS Backup** continues to handle scheduled long-term retention, compliance, and cross-Region or cross-account copies.
+
+![Aurora DSQL PITR branching off a safe checkpoint along a recovery rail to create a fresh, intact cluster while the broken source cluster stays untouched](../../../../images/aurora-dsql-pitr-figure-2.png)
+
+*Figure 2: Aurora DSQL PITR branches off from a safe checkpoint along your recovery rail to spin up a fresh, intact cluster, leaving the broken source cluster untouched for inspection or cutover.*
+
+> **The Honest Fine Print: Read This Before New Year’s Eve**
+>
+> - **It is OFF by default:** Existing clusters do not automatically have PITR running. Turn it on today, because your recovery window only begins from the moment you enable it. You cannot rewind to a point before PITR was active.
+> - **Lowering your window cuts history immediately:** If you shorten `recoveryPeriodInDays` (say, from 35 days down to 7), your earliest recoverable timestamp jumps forward right away. Raising it back later does not bring those dropped points back.
+> - **No in-place rewind:** Every restore creates a *new* cluster rather than overwriting the broken one. Plan your recovery as a cutover: either repoint your app to the new endpoint or copy back the affected rows.
+> - **Deleted clusters still count toward quota (and bill storage):** While a deleted cluster sits inside its recovery window, you pay only for PITR storage (not compute or regular cluster storage), *but* it still consumes your regional cluster quota until it expires, and flipping PITR off on a deleted cluster deletes it permanently right away.
+> - **Multi-Region restores require matching timestamps:** PITR must be enabled in every peer Region you restore, and all restore requests must specify the exact same point in time, otherwise Aurora DSQL rejects the request with `REMOTE_SOURCE_TIME_MISMATCH`. Restored clusters also cannot join an *existing* multi-Region cluster. They can only peer with other clusters restored from the same source, and past topology changes (like a removed peer) are not restored.
+>
+> **On pricing:** PITR storage is billed based on your cluster’s average size plus journal writes retained inside your configured recovery window (measured hourly and averaged monthly), and restores cost **$0.02 per GB**. Check the official [Amazon Aurora DSQL Pricing page](https://aws.amazon.com/rds/aurora/dsql/pricing/) for your exact Region’s PITR storage rate.
+
+## Four More December Upgrades Worth Celebrating
+
+PITR grabbed the spotlight, but AWS shipped a quiet avalanche of PostgreSQL-friendly upgrades a week later that make Aurora DSQL much easier to adopt for real production apps in 2027:
+
+- **Savepoints (December 16, 2026):** Aurora DSQL now supports `SAVEPOINT`, `RELEASE SAVEPOINT`, and `ROLLBACK TO SAVEPOINT` at no additional cost. If one statement inside a multi-step checkout or onboarding transaction hits a unique key violation, you can roll back just that step and keep going instead of restarting the whole transaction.
+
+![A savepoint isolating one failed step in a checkout transaction so the rest of the transaction keeps going](../../../../images/aurora-dsql-pitr-figure-3.png)
+
+*Figure 3: Savepoints isolate a single failed step, like a unique key collision mid-checkout, so you can bridge past it and keep the rest of the transaction standing.*
+
+- **1,000 schemas per database (December 16, 2026):** The limit jumped from 10 user-created schemas per database to **1,000**, a huge win for multi-tenant SaaS teams that isolate customers by schema.
+- **PostgreSQL triggers (December 17, 2026):** You can now run PL/pgSQL trigger functions `BEFORE` or `AFTER` `INSERT`, `UPDATE`, and `DELETE` (row- or statement-level), `INSTEAD OF` triggers on views, `WHEN` conditions, transition tables, and deferrable constraint triggers at no additional feature cost, which is handy for audit trails and timestamp updates. One caveat to know before migrating: primary key and unique checks run at the end of the statement and foreign key checks run after statement `AFTER` triggers, so a row-level `AFTER` trigger can still fire (with side effects like `RAISE NOTICE` or consumed `nextval()` values) on a row a constraint later rejects.
+- **Three-active multi-Region clusters (December 17, 2026):** Previously, multi-Region clusters paired two active peer Regions with a witness Region holding encrypted logs but no endpoint. Now you can deploy **three active peer Regions** with no witness, each with its own endpoint and full data copy handling reads and writes. Note that you pick your topology at creation time, and it stays fixed for the life of the cluster.
+
+> **Bonus FinOps perk:** On December 17, AWS also separated **Audit DPU** metrics from Compute DPU, without changing your total DPU usage, and added a `DSQLVersion` dimension to cluster metrics so you can watch upgrade traffic cleanly.
+
+## A 15-Minute Pre-New-Year Aurora DSQL Checklist
+
+Before you shut your laptop for 2027, run through these five quick moves:
+
+1. **Flip PITR on for production clusters now:** In the [Aurora DSQL console](https://console.aws.amazon.com/dsql/), open **Clusters**, select your cluster, go to the **Settings** tab, choose **Point-in-time recovery** then **Edit**, toggle it on, and set a recovery period between 1 and 35 days. Or run `aws dsql update-cluster --identifier <cluster-id> --recovery-period-in-days 14`.
+2. **Verify your actual recovery window:** Check what is currently recoverable with `aws dsql get-cluster --identifier <cluster-id> --query recoveryDetails` so nobody assumes 35 days of history exist on day one.
+3. **Lock down IAM recovery permissions:** Review who holds `dsql:UpdateClusterRecoveryConfiguration` (so nobody accidentally drops the recovery period to 0), alongside `dsql:CreateCluster` and `dsql:CreateClusterFromSource` for restores.
+4. **Practice one cutover drill in staging:** Test restoring a non-prod cluster to a timestamp, wait for `ACTIVE`, and document how your app switches endpoints so a real emergency is boring rather than improvised.
+5. **Pair PITR with AWS Backup** if you need retention past 35 days, cross-account copies, or compliance archives.
+
+## Enter 2027 With a Safety Net
+
+Distributed databases are supposed to remove drama, not multiply your mistakes across three Regions. Turning on Aurora DSQL PITR, and putting savepoints, triggers, higher schema limits, and three-active peering on your 2027 roadmap, lets your team close out December knowing a single bad query does not have to steal your New Year’s holiday.
+
+![An engineering team closing their laptops and relaxing as New Year begins, with PITR switched on and recovery permissions locked down](../../../../images/aurora-dsql-pitr-figure-4.png)
+
+*Figure 4: With PITR switched on, recovery permissions locked down, and one staging cutover drill done, your engineering team can close the laptops and kick off 2027 relaxed.*
+
+> **Need a 2027 Database Readiness Checkup?**
+>
+> At **Arthurite Integrated**, our AWS Advanced Tier Partner architects help fast-moving teams across Lagos and beyond design resilient Aurora DSQL architectures, lock down recovery windows and IAM guardrails, and rehearse painless failover drills before peak traffic hits. Want a quick database readiness checkup as you kick off 2027? Let’s get your stack protected.

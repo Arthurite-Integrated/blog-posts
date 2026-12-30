@@ -1,60 +1,70 @@
 ---
 title: "The 3 AM Phone Call That Never Came: How Jerkin Services Stopped Losing Business to a Broken Booking Sheet"
-excerpt: "There's a particular kind of dread that comes with running a cleaning and facilities business off a spreadsheet. It's the moment two clients get booked for the same technician at the same hour. It's the server going down…"
+excerpt: "How Jerkin Services stopped losing business to a broken booking sheet, and handed Arthurite the keys to run it."
 date: 2026-08-12
 author: "Arthurite Integrated"
 category: "AI & Data"
 cover: the-3-am-phone-call-that-never-came-how-jerkin-services-stopped-losing-business-to-a-broken-booking-sheet-cover.png
 featured: false
 ---
+
 There's a particular kind of dread that comes with running a cleaning and facilities business off a spreadsheet. It's the moment two clients get booked for the same technician at the same hour. It's the server going down on a Monday morning with forty jobs scheduled and no way to see them. It's the phone call from a client asking where their crew is — and not having an answer.
 
-For Jerkin Services, a professional cleaning and facility management company in Lagos, that dread wasn't occasional. It was Tuesday.
+For **Jerkin Services**, a professional cleaning and facility management company in Lagos, that dread wasn't occasional. It was Tuesday.
+
+![Summary of Year 1 outcomes (99.95% uptime, 0 double-bookings, +60% booking volume, $54K recovered) alongside a before-and-after comparison of the live technician schedule board](../../../../images/jerkin-services-impact-overview.png)
 
 ## A Business Running Faster Than Its Own Systems
 
-Jerkin Services had built something real: a growing client base, a reputation for reliability, a team that showed up. What it hadn't built — because no one budgets for this until it breaks — was infrastructure that could keep up with its own success.
+Jerkin Services had built something real: a growing client base, a reputation for reliability, and a team that showed up. What it hadn't built — because no one budgets for this until it breaks — was back-office infrastructure that could keep pace with its own success.
 
-The booking system lived across paper, spreadsheets, and whatever combination of tools happened to be open that day. There was no single source of truth for who was booked where. The on-premises server that held it all together failed often enough that staff learned to expect it — more than 20 hours of downtime a month, at unpredictable moments, with no way to access schedules or customer records while it was out.
+![Three operational bottlenecks before cloud migration: fragmented spreadsheets with no single source of truth, a failing server at 92% uptime, and a 12% weekly double-booking rate](../../../../images/jerkin-services-three-failure-modes.png)
 
-The math was brutal in a way that's easy to describe and painful to live through: a 12% double-booking rate. Every double-booking meant an apology, a scramble, sometimes a lost client. Leadership had no real-time view into utilization or route efficiency — just a sense, week to week, that the business was capped not by demand but by its own back office.
+The math was brutal in a way that's easy to describe and painful to live through: a **12% double-booking rate** layered on top of an on-premises server hovering at **92% uptime**. Every outage knocked out customer records and job schedules; every clash meant an apology, a scramble, and sometimes a lost client. Leadership had no live view into technician utilization or route efficiency — just a sense, week to week, that the business was capped not by demand, but by its own back office.
 
-## Rebuilding the Foundation, Not Just Patching the Cracks
+## Built to Stay Up, and Run by Someone Else
 
-Jerkin Services brought in Arthurite Integrated with a mandate that was simple to state and hard to deliver: make the booking system something the business could actually trust, and build it to grow.
+Jerkin Services brought in Arthurite Integrated with a clear mandate: make the booking system something the business could trust, build it to grow, and keep it running without forcing an internal team to babysit servers.
 
-The answer was a cloud-native booking and dispatch platform on AWS, architected for the two things a business like this can't compromise on — reliability and a single, real-time source of truth. An Application Load Balancer distributes traffic across EC2 instances running in two Availability Zones, so no single server failure can take the platform down. Amazon RDS for MySQL runs Multi-AZ with automatic failover, meaning the database that holds every booking and every customer record has a live backup ready to take over in under a minute if anything goes wrong. A Lambda-and-SNS notification layer handles booking confirmations and reminders automatically — no more manual follow-ups falling through the cracks.
+Arthurite Integrated delivered a cloud-native booking and dispatch platform on AWS (`af-south-1`, Africa - Cape Town), then took operational ownership from day one of production in August 2025 under a managed-services agreement.
 
-The architecture below shows how it all fits together: a load-balanced, multi-AZ application tier backed by a self-healing database layer, with notifications and document storage running independently alongside the core booking flow.
+![Arthurite Integrated managed AWS operations scope and three core before-and-after architectural improvements: Multi-AZ load balancing, RDS Multi-AZ single source of truth, and automated Lambda plus SNS notifications](../../../../images/jerkin-services-managed-and-shifts.png)
 
-![](../../../../images/image-1-724x1024-9209b89e.png)
+### The Architecture Diagram, as Delivered
 
-Every piece of that design maps directly back to what was actually breaking: no more single point of failure, no more silent booking conflicts, no more "let me check and call you back."
+The diagram below shows how the delivered production environment fits together: **Amazon Route 53** routes customers and service providers cleanly through an **Application Load Balancer** across **Amazon EC2 (`c5.4xlarge`)** web servers running in two Availability Zones (`af-south-1a` and `af-south-1b`). **Amazon RDS for MySQL (Multi-AZ)** serves as the single real-time source of truth with automatic failover, while **AWS Lambda** and **Amazon SNS** handle confirmations and reminders automatically alongside **Amazon S3** (invoices and reports) and **Amazon CloudWatch** monitoring.
 
-## What Changed
+![Jerkin Services AWS Architectural Diagram — Multi-AZ VPC deployment in af-south-1 (Cape Town) featuring Route 53, Application Load Balancer, EC2 Auto Scaling web servers, Multi-AZ MySQL RDS, Lambda, SNS, S3, and CloudWatch](../../../../images/jerkin-services-booking-aws-architecture.jpg)
 
-The numbers tell a story that Jerkin's team lived through in real time, month by month:
+Every piece of that architecture maps directly back to what was breaking: no single server failure can take the platform offline, no booking conflicts hide across disconnected sheets, and no customer follow-ups slip through the cracks.
 
-- Uptime climbed from 92% to 99.95% — the kind of shift that turns "the server's down again" from a recurring sentence into something that essentially stopped happening
+## The Numbers, Drawn Out
 
-- Double-booking dropped to zero in the platform's first year of production, down from a 12% error rate under the old process
+Jerkin's team lived these operational shifts month by month. Across reliability, scheduling accuracy, staff productivity, and recovered revenue, here is what changed in Year 1:
 
-- Administrative time fell 79% — from 12 hours a week spent wrestling with scheduling to 2.5, freeing staff to actually talk to customers instead of chasing paperwork
+![Uptime improvement from 92% to 99.95% (~58 hours offline per month down to ~22 minutes) and double-booking reduction from 12 per 100 jobs to 0 in Year 1](../../../../images/jerkin-services-uptime-and-clashes.png)
 
-- Booking volume grew 60%, from 150 to 240 jobs a day, without adding a single person to the admin team to handle it
+![Year 1 operational and ROI metrics: admin scheduling time down 79% (12 to 2.5 hrs/week), booking volume up 60% (150 to 240 jobs/day), customer satisfaction up from 78% to 93%, and $54,000 in recovered revenue](../../../../images/jerkin-services-operations-metrics.png)
 
-- Customer satisfaction rose from 78% to 93%
+In plain figures across the platform's first year of production:
 
-- Roughly $54,000 in previously lost revenue was recovered in Year 1 — money that had been quietly leaking out through downtime and double-bookings before the platform ever existed
+- **Uptime climbed from 92% to 99.95%** — cutting monthly offline time across a 30-day month from roughly 58 hours to about 22 minutes.
+- **Double-bookings dropped from 12% to zero** — eliminating scheduling conflicts across every job booked in Year 1.
+- **Administrative scheduling time fell 79%** — from 12 hours a week down to 2.5 hours, freeing 9.5 hours of staff time every week to serve customers instead of wrestling with spreadsheets.
+- **Booking volume grew 60%** — rising from 150 to 240 jobs a day without adding a single person to the admin team.
+- **Customer satisfaction rose from 78% to 93%** — backed by consistent crew arrivals and automated notifications.
+- **$54,000 in previously lost revenue was recovered in Year 1** — money that had been leaking out through server downtime and booking clashes before the new platform went live.
 
-## Growth Without the Growing Pains
+## The Real Shift Was What Stopped Happening
 
-The real shift wasn't any single metric — it was what stopped happening. No more 3 AM anxiety about whether the server would be up on Monday. No more double-bookings that needed damage control. No more growth that required hiring just to keep the wheels from coming off.
+![Three lasting operational shifts for Jerkin Services: no more 3 AM anxiety, no more damage control over double-bookings, and no more hiring admin staff just to cope with growth](../../../../images/jerkin-services-what-stopped-happening.png)
 
-Jerkin Services is now working toward a target of 500+ active clients, on infrastructure that was built to get there — not one it will have to outgrow and rebuild all over again.
+Jerkin Services is now working toward a target of **500+ active clients**, on cloud infrastructure built to scale right alongside the business rather than having to be rebuilt all over again.
 
-"We used to run this business bracing for the next thing to break. Now we plan for growth instead of firefighting outages. That's a completely different way to run a company," says the Operations Lead at Jerkin Services.
+> "We used to run this business bracing for the next thing to break. Now we plan for growth instead of firefighting outages. That's a completely different way to run a company."
+>
+> — **Operations Lead, Jerkin Services**
 
 ---
 
-Jerkin Services' platform was designed and delivered by Arthurite Integrated on AWS. To learn how a cloud-native foundation could help your business stop firefighting and start scaling, send an email to [info@arthuriteintegrated.com](mailto:info@arthuriteintegrated.com).
+Jerkin Services' platform was designed, deployed, and is actively managed by **Arthurite Integrated** on AWS. To learn how a cloud-native foundation could help your business stop firefighting and start scaling, send an email to [info@arthuriteintegrated.com](mailto:info@arthuriteintegrated.com).
